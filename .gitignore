@@ -15,3 +15,6 @@ Thumbs.db
 # Logs
 *.log
 "@ | Out-File -Encoding utf8 .gitignore
+
+# Vite cache
+client/.vite/
