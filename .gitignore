@@ -1,0 +1,17 @@
+@"
+# Node
+node_modules/
+
+# Env files
+server/.env
+
+# Uploaded files
+server/uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+"@ | Out-File -Encoding utf8 .gitignore
