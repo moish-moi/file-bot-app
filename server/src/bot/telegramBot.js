@@ -1,9 +1,12 @@
 import TelegramBot from "node-telegram-bot-api";
 import dotenv from "dotenv";
 
-import { getTelegramFilePath, buildTelegramDownloadUrl } from "../services/telegram.service.js";
+import {
+  getTelegramFilePath,
+  buildTelegramDownloadUrl,
+} from "../services/telegram.service.js";
 import { downloadToUploads } from "../services/storage.service.js";
-import { addFile } from "../services/metadata.service.js";
+import { addFile, existsByDedupKey } from "../services/metadata.service.js";
 
 dotenv.config();
 
@@ -26,6 +29,7 @@ bot.on("message", async (msg) => {
   try {
     // 1) detect fileId + meta
     let fileId = null;
+    let dedupKey = null; // NEW: Telegram file_unique_id
     let type = "file";
     let originalName = null;
     let fallbackExt = "";
@@ -33,27 +37,37 @@ bot.on("message", async (msg) => {
     if (msg.photo && msg.photo.length > 0) {
       const best = msg.photo[msg.photo.length - 1];
       fileId = best.file_id;
+      dedupKey = best.file_unique_id || null;
+
       type = "image";
       originalName = "photo.jpg";
       fallbackExt = ".jpg";
     } else if (msg.document) {
       fileId = msg.document.file_id;
+      dedupKey = msg.document.file_unique_id || null;
+
       originalName = msg.document.file_name || "file";
       const mime = msg.document.mime_type || "";
       const lower = (originalName || "").toLowerCase();
 
       if (mime.includes("pdf") || lower.endsWith(".pdf")) {
-      type = "pdf";
-      fallbackExt = ".pdf";
+        type = "pdf";
+        fallbackExt = ".pdf";
       } else {
-      type = "file";
-      fallbackExt = "";
+        type = "file";
+        fallbackExt = "";
       }
     } else {
       // not a file message
       if (msg.text) {
         console.log("Incoming message:", msg.text);
       }
+      return;
+    }
+
+    // 1.5) Dedup check BEFORE downloading (best-effort)
+    if (dedupKey && (await existsByDedupKey(dedupKey))) {
+      await bot.sendMessage(msg.chat.id, "Already saved ✅");
       return;
     }
 
@@ -76,6 +90,7 @@ bot.on("message", async (msg) => {
       senderName: getSenderName(msg),
       uploadedAt: new Date().toISOString(),
       url: `/uploads/${storedName}`,
+      dedupKey, // NEW
     };
 
     await addFile(meta);

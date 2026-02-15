@@ -47,9 +47,22 @@ export async function listFiles() {
   });
 }
 
+// NEW: check duplicates by Telegram file_unique_id (stored as dedupKey)
+export async function existsByDedupKey(dedupKey) {
+  if (!dedupKey) return false;
+  const files = await readJsonSafe(); // faster than listFiles (no sort needed)
+  return files.some((f) => f && f.dedupKey === dedupKey);
+}
+
 export async function addFile(meta) {
   return enqueueWrite(async () => {
     const files = await readJsonSafe();
+
+    // Optional safety: if two messages race, prevent duplicate insert anyway
+    if (meta?.dedupKey && files.some((f) => f && f.dedupKey === meta.dedupKey)) {
+      // Return the existing one (or null) without writing
+      return files.find((f) => f && f.dedupKey === meta.dedupKey) || null;
+    }
 
     const newFile = {
       id: crypto.randomUUID(),
