@@ -16,6 +16,8 @@ A React (Vite) UI displays a gallery with previews.
 - Accepts **photos** and **documents** (e.g. PDFs)
 - Downloads files immediately upon receiving a message
 - Replies with `Saved ✅` on success
+- Basic onboarding flow: greeting → ask name → ready
+- Commands: `/start` (begin onboarding), `/reset` (clear saved name/state)
 - Prevents duplicate storage using Telegram `file_unique_id` (dedupKey)
 - Token stored securely on the server
 
@@ -207,11 +209,12 @@ Vite proxy forwards:
 ## 🧪 How to Use
 
 1. Open Telegram.
-2. Send a photo or document to your bot.
-3. Bot replies: `Saved ✅`
-4. Open `http://localhost:5173`
-5. See file gallery.
-6. Click card to open file.
+2. (Optional) Send `hi` / `hello` / `שלום` / `היי` or run `/start` to set your name.  
+3. Send a photo or document to your bot.
+4. Bot replies: `Saved ✅`
+5. Open `http://localhost:5173`
+6. See file gallery.
+7. Click card to open file.
 
 ---
 
@@ -263,6 +266,7 @@ Serves the raw file.
 - No file deletion / admin UI
 - No size limits enforcement
 - Duplicate prevention depends on Telegram file_unique_id (dedupKey)
+- Onboarding state is stored in-memory per chat (reset on server restart)
 ---
 
 ## 🔒 Security Notes
