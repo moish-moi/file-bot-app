@@ -24,6 +24,7 @@ server/.env
 
 # Uploaded files (runtime)
 server/uploads/
+server/uploads/*.part
 
 # Optional build folders
 server/dist/
