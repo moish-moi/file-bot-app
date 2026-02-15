@@ -1,20 +1,48 @@
-@"
-# Node
-node_modules/
+# ===============================
+# Root level
+# ===============================
 
-# Env files
-server/.env
-
-# Uploaded files
-server/uploads/
-
-# OS
-.DS_Store
-Thumbs.db
+# Node dependencies (anywhere)
+**/node_modules/
 
 # Logs
 *.log
-"@ | Out-File -Encoding utf8 .gitignore
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# ===============================
+# Server
+# ===============================
+
+# Environment variables
+server/.env
+
+# Uploaded files (runtime)
+server/uploads/
+
+# Optional build folders
+server/dist/
+server/build/
+
+# ===============================
+# Client (Vite)
+# ===============================
 
 # Vite cache
 client/.vite/
+
+# Production build
+client/dist/
+client/build/
+
+# Coverage (if ever added)
+coverage/
+
+# IDE
+.vscode/
+.idea/
