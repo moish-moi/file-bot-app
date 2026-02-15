@@ -16,6 +16,7 @@ A React (Vite) UI displays a gallery with previews.
 - Accepts **photos** and **documents** (e.g. PDFs)
 - Downloads files immediately upon receiving a message
 - Replies with `Saved ✅` on success
+- Prevents duplicate storage using Telegram `file_unique_id` (dedupKey)
 - Token stored securely on the server
 
 ### 💾 Local File Storage
@@ -36,6 +37,9 @@ A React (Vite) UI displays a gallery with previews.
 ### 🖥 Client (Vite + React + TypeScript)
 - Fetches `/api/files`
 - Displays responsive file grid
+- Displays a responsive 2-column layout:
+- Images
+- Files (PDF + others)
 - Image preview via `<img>`
 - PDF preview via `<iframe>` / `<embed>`
 - Click-to-open in new tab
@@ -157,6 +161,7 @@ server/data/files.json
 ```json
 []
 ```
+> Note: `server/data/files.json` is tracked in Git as part of the project structure and is initialized as an empty array.
 
 ---
 
@@ -225,7 +230,8 @@ Returns:
     "storedName": "1700000000000-abcdef.jpg",
     "senderName": "Moshe",
     "uploadedAt": "2026-02-15T12:00:00.000Z",
-    "url": "/uploads/1700000000000-abcdef.jpg"
+    "url": "/uploads/1700000000000-abcdef.jpg",
+    "dedupKey": "AgACAgQAAxkBAA..."
   }
 ]
 ```
@@ -256,7 +262,7 @@ Serves the raw file.
 - No real-time updates
 - No file deletion / admin UI
 - No size limits enforcement
-
+- Duplicate prevention depends on Telegram file_unique_id (dedupKey)
 ---
 
 ## 🔒 Security Notes
@@ -264,6 +270,7 @@ Serves the raw file.
 - `.env` is git-ignored
 - Telegram token never exposed to frontend
 - Files publicly accessible via URL (by design — assignment scope)
+- Temporary partial downloads (server/uploads/*.part) are git-ignored
 
 ---
 
